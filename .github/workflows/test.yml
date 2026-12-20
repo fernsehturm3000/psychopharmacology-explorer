@@ -1,0 +1,21 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sha256sum -c SHA256SUMS
+      - run: node --test core.test.cjs
+      - run: npm install --ignore-scripts --no-save --no-audit --no-fund playwright@1.62.1
+      - run: npx --no-install playwright install --with-deps chromium firefox
+      - run: node browser.cjs
+      - run: ENGINE=firefox node browser.cjs
